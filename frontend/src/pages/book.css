@@ -1,0 +1,424 @@
+.booking-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  overflow: hidden;
+  height: 100vh;
+  width: 100%;
+}
+
+.booking-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: calc(100vh - 60px);
+  display: flex;
+  flex-direction: column;
+  margin-top: 60px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.booking-container::-webkit-scrollbar {
+  display: none;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+  flex-shrink: 0;
+  padding-top: 20px;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.page-header p {
+  color: #666;
+  margin: 10px 0 0 0;
+  font-size: 1rem;
+}
+
+
+.bookings-grid-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 5px 20px 5px;
+  margin: 0 -5px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bookings-grid-container::-webkit-scrollbar {
+  display: none;
+}
+
+.bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  align-content: flex-start;
+  min-height: min-content;
+  padding: 0 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.booking-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  min-height: 380px;
+  overflow: hidden;
+}
+
+.booking-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Booking Status Header */
+.booking-status-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.status {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-confirmed {
+  background: #e8f5e8;
+  color: #2e7d32;
+}
+
+.status-pending {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.status-cancelled {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.status-completed {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+/* Farmhouse Header */
+.farmhouse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.farmhouse-name {
+  margin: 0;
+  color: #333;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  flex: 1;
+  margin-right: 10px;
+}
+
+.rating {
+  background: #ffd700;
+  color: #333;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.farmhouse-location {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.farmhouse-description {
+  color: #555;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 6px;
+  border-left: 3px solid #3498db;
+}
+
+.booking-dates-compact {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.date-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.date-row:last-child {
+  margin-bottom: 0;
+}
+
+.date-label {
+  font-weight: 600;
+  color: #555;
+  font-size: 0.8rem;
+}
+
+.date-value {
+  color: #333;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Booking Info */
+.booking-info {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #f0f8ff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  flex: 1;
+}
+
+.info-icon {
+  font-size: 0.9rem;
+}
+
+.info-text {
+  font-size: 0.85rem;
+  color: #333;
+  font-weight: 500;
+}
+
+/* Price Section */
+.price-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #e8f5e8;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.price-label {
+  font-weight: 600;
+  color: #2e7d32;
+  font-size: 0.9rem;
+}
+
+.price-value {
+  font-weight: 700;
+  color: #2e7d32;
+  font-size: 1.1rem;
+}
+
+/* Compact User Info */
+.user-info-compact {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 0;
+}
+
+.user-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.user-detail:last-child {
+  margin-bottom: 0;
+}
+
+.user-label {
+  font-weight: 600;
+  color: #555;
+  font-size: 0.8rem;
+}
+
+.user-name,
+.user-phone {
+  color: #333;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.no-bookings {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin: 20px 0;
+  flex-shrink: 0;
+}
+
+.no-bookings-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.no-bookings h3 {
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.no-bookings p {
+  color: #666;
+  margin-bottom: 30px;
+  font-size: 1rem;
+}
+
+.explore-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  font-size: 1rem;
+}
+
+.explore-btn:hover {
+  background: #2980b9;
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.loading-spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .bookings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .booking-container {
+    height: calc(100vh - 60px);
+  }
+}
+
+@media (max-width: 768px) {
+  .booking-container {
+    padding: 0 15px;
+    height: calc(100vh - 60px);
+  }
+  
+  .bookings-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 0 1rem;
+  }
+  
+  .booking-card {
+    padding: 18px;
+    min-height: 350px;
+  }
+  
+  .farmhouse-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .rating {
+    align-self: flex-start;
+  }
+  
+  .booking-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+  
+  .farmhouse-name {
+    font-size: 1.1rem;
+  }
+  
+  .price-value {
+    font-size: 1rem;
+  }
+  
+  .booking-card {
+    min-height: 320px;
+  }
+  
+  .bookings-grid-container {
+    padding: 5px 2px 15px 2px;
+    margin: 0 -2px;
+  }
+  
+  .bookings-grid {
+    padding: 0 0.5rem;
+  }
+}
