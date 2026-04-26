@@ -93,13 +93,12 @@ const Home = ({ user, setUser }) => {
 
   // Fixed image URL function
   const getImageUrl = (imagePath) => {
-    console.log('Original image path:', imagePath);
-    
     if (!imagePath) {
       return 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
     }
-    
-    return imagePath;
+    if (imagePath.startsWith('http')) return imagePath;
+    const normalized = imagePath.replace(/\\/g, '/');
+    return `/${normalized.startsWith('/') ? normalized.substring(1) : normalized}`;
   };
 
   // Handle book now button click - Redirect to register if not logged in

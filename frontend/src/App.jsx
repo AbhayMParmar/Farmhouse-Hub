@@ -1,7 +1,7 @@
 // App.jsx
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Register from './pages/Register.jsx';
-import Login from './pages/Login.jsx';
+import Auth from './pages/Auth.jsx';
+import './App.css';
 import Dashboard from './pages/Dashboard.jsx';
 import Admin from './pages/Admin.jsx';
 import Owner from './pages/Owner.jsx';
@@ -9,11 +9,13 @@ import AddProperty from './pages/AddProperty';
 import Booking from './pages/Booking'; // Import the Booking component
 import AllProperties from './pages/AllProperties'; // Import the AllProperties component
 import BookedProperty from './pages/BookedProperty'; // Import the BookedProperty component
+import Landing from './pages/Landing.jsx';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const App = () => {
   const [user, setUser] = useState(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -22,6 +24,8 @@ const App = () => {
         setUser(response.data);
       } catch (error) {
         setUser(null);
+      } finally {
+        setIsAuthChecking(false);
       }
     };
     checkAuth();
@@ -36,10 +40,22 @@ const App = () => {
     }
   };
 
+  if (isAuthChecking) {
+    return (
+      <div className="app-loader">
+        <div className="loader-content">
+          <div className="spinner"></div>
+          <p>Restoring session...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/register" element={user ? <Navigate to={getRedirectPath(user)} /> : <Register setUser={setUser} />} />
-      <Route path="/login" element={user ? <Navigate to={getRedirectPath(user)} /> : <Login setUser={setUser} />} />
+      <Route path="/" element={<Landing user={user} />} />
+      <Route path="/register" element={user ? <Navigate to={getRedirectPath(user)} /> : <Auth setUser={setUser} />} />
+      <Route path="/login" element={user ? <Navigate to={getRedirectPath(user)} /> : <Auth setUser={setUser} />} />
       
       {/* User-only routes */}
       <Route 
@@ -109,7 +125,6 @@ const App = () => {
         } 
       />
 
-      <Route path="/" element={<Navigate to={getRedirectPath(user)} />} />
     </Routes>
   );
 };

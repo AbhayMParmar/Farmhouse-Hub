@@ -1,22 +1,31 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar.jsx';
-import './Owner.css';
+import './addProperty.css';
 
 const AddFarmhouse = ({ user, setUser }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const editMode = location.state?.editMode || false;
+  const existingFarmhouse = location.state?.farmhouse || null;
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [preview, setPreview] = useState(existingFarmhouse?.image || null);
   const [formData, setFormData] = useState({
-    name: '',
-    location: '',
-    description: '',
-    price: '',
-    rooms: '',
-    amenities: '',
+    name: existingFarmhouse?.name || '',
+    location: existingFarmhouse?.location || '',
+    description: existingFarmhouse?.description || '',
+    price: existingFarmhouse?.price || '',
+    rooms: existingFarmhouse?.rooms || '',
+    amenities: Array.isArray(existingFarmhouse?.amenities) ? existingFarmhouse.amenities.join(', ') : (existingFarmhouse?.amenities || ''),
     image: null
   });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -37,10 +46,20 @@ const AddFarmhouse = ({ user, setUser }) => {
   };
 
   const handleImageChange = (e) => {
-    setFormData(prev => ({
-      ...prev,
-      image: e.target.files[0]
-    }));
+    const file = e.target.files[0];
+    if (file) {
+      setFormData(prev => ({ ...prev, image: file }));
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setFormData(prev => ({ ...prev, image: null }));
+    setPreview(null);
   };
 
   const handleSubmit = async (e) => {
@@ -50,176 +69,162 @@ const AddFarmhouse = ({ user, setUser }) => {
 
     try {
       const submitData = new FormData();
-      
-      // Append all form fields
-      submitData.append('name', formData.name);
-      submitData.append('location', formData.location);
-      submitData.append('description', formData.description);
-      submitData.append('price', formData.price);
-      submitData.append('rooms', formData.rooms);
-      submitData.append('amenities', formData.amenities);
-      
-      if (formData.image) {
-        submitData.append('image', formData.image);
-      }
-
-      console.log('Submitting farmhouse data...');
-      
-      // Changed from '/create' to '/add' to match backend route
-      const response = await axios.post('/api/farmhouse/add', submitData, {
-        withCredentials: true,
-        headers: {
-          'Content-Type': 'multipart/form-data'
+      Object.keys(formData).forEach(key => {
+        if (key === 'amenities') {
+          // Send as array if your backend expects it, or just string. 
+          // Usually backend splits comma string.
+          submitData.append(key, formData[key]);
+        } else if (formData[key] !== null) {
+          submitData.append(key, formData[key]);
         }
       });
 
-      console.log('Farmhouse created successfully:', response.data);
-      setMessage('Farmhouse added successfully!');
-      
-      setTimeout(() => {
-        navigate('/owner');
-      }, 2000);
-      
-    } catch (error) {
-      console.error('Error adding farmhouse:', error);
-      console.error('Error response:', error.response);
-      
-      if (error.response) {
-        setMessage(`Error: ${error.response.status} - ${error.response.data?.message || 'Server error'}`);
-      } else if (error.request) {
-        setMessage('Network error: Unable to connect to server');
+      if (editMode && existingFarmhouse) {
+        await axios.put(`/api/farmhouse/${existingFarmhouse._id}`, submitData, {
+          withCredentials: true,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        setMessage('Farmhouse updated successfully!');
       } else {
-        setMessage('Error: ' + error.message);
+        await axios.post('/api/farmhouse/add', submitData, {
+          withCredentials: true,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        setMessage('Farmhouse added successfully!');
       }
+
+      setTimeout(() => navigate('/owner'), 1500);
+    } catch (error) {
+      setMessage(error.response?.data?.message || `Error ${editMode ? 'updating' : 'adding'} farmhouse`);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    navigate('/owner');
-  };
-
   return (
-    <div className="dashboard add-property-page">
-      <Navbar user={user} handleLogout={handleLogout} currentPath="/add-farmhouse" />
+    <div className="add-property-page">
+      <Navbar user={user} handleLogout={handleLogout} />
       
+      <div className="bg-blobs">
+        <div className="blob blob-1"></div>
+        <div className="blob blob-2"></div>
+        <div className="blob blob-3"></div>
+      </div>
+
       <div className="add-property-container">
         <div className="property-form-wrapper">
           <div className="form-header">
-            <h1>Add New Farmhouse</h1>
-            <p>Fill in the details below to list your farmhouse</p>
+            <h1>{editMode ? 'Update Listing' : 'List Your Property'}</h1>
+            <p>{editMode ? 'Refine the details of your beautiful farmhouse.' : 'Ready to host? Tell us about your beautiful farmhouse.'}</p>
           </div>
 
           {message && (
-            <div className={`message ${message.includes('successfully') ? 'success' : 'error'}`}>
+            <div className={`message ${message.toLowerCase().includes('successfully') ? 'success' : 'error'}`}>
               {message}
             </div>
           )}
 
           <form className="farmhouse-form" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="name">Farmhouse Name</label>
+              <label>Farmhouse Name</label>
               <input
                 type="text"
-                id="name"
                 name="name"
                 value={formData.name}
                 onChange={handleInputChange}
                 required
-                placeholder="Enter farmhouse name"
+                placeholder="The Royal Estate"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="location">Location</label>
+              <label>Location</label>
               <input
                 type="text"
-                id="location"
                 name="location"
                 value={formData.location}
                 onChange={handleInputChange}
                 required
-                placeholder="Enter location"
+                placeholder="Lonavala, Maharashtra"
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="description">Description</label>
+            <div className="form-group full-width">
+              <label>Description</label>
               <textarea
-                id="description"
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
                 required
-                placeholder="Describe your farmhouse"
+                placeholder="Tell guests what makes your place unique..."
                 rows="4"
               />
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="price">Price per Night (₹)</label>
-                <input
-                  type="number"
-                  id="price"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleInputChange}
-                  required
-                  placeholder="Enter price"
-                  min="1"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="rooms">Number of Rooms</label>
-                <input
-                  type="number"
-                  id="rooms"
-                  name="rooms"
-                  value={formData.rooms}
-                  onChange={handleInputChange}
-                  required
-                  placeholder="Enter number of rooms"
-                  min="1"
-                />
-              </div>
+            <div className="form-group">
+              <label>Price per Night (₹)</label>
+              <input
+                type="number"
+                name="price"
+                value={formData.price}
+                onChange={handleInputChange}
+                required
+                placeholder="5000"
+              />
             </div>
 
             <div className="form-group">
-              <label htmlFor="amenities">Amenities</label>
+              <label>Number of Rooms</label>
+              <input
+                type="number"
+                name="rooms"
+                value={formData.rooms}
+                onChange={handleInputChange}
+                required
+                placeholder="3"
+              />
+            </div>
+
+            <div className="form-group full-width">
+              <label>Amenities</label>
               <input
                 type="text"
-                id="amenities"
                 name="amenities"
                 value={formData.amenities}
                 onChange={handleInputChange}
-                placeholder="Enter amenities separated by commas (e.g., WiFi, Swimming Pool, Parking)"
+                placeholder="WiFi, Pool, AC, Kitchen, Parking"
               />
-              <div className="file-hint">Separate multiple amenities with commas</div>
+              <div className="file-hint">Use commas to separate features</div>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="image" className="file-input-label">
-                <span>Farmhouse Image</span>
+            <div className="image-upload-wrapper">
+              <label>Property Photos</label>
+              <div className="image-dropzone">
+                <i className="fas fa-cloud-upload-alt"></i>
+                <p className="hint">Click or drag to upload property image</p>
                 <input
                   type="file"
-                  id="image"
-                  name="image"
                   onChange={handleImageChange}
                   accept="image/*"
                 />
-              </label>
-              <div className="file-hint">Upload a high-quality image of your farmhouse</div>
+              </div>
+
+              {preview && (
+                <div className="preview-container">
+                  <img src={preview} alt="Preview" />
+                  <button type="button" className="remove-img" onClick={removeImage}>
+                    <i className="fas fa-times"></i>
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="form-buttons">
-              <button type="button" className="cancel-button" onClick={handleCancel}>
-                Cancel
+              <button type="button" className="btn-secondary" onClick={() => navigate('/owner')}>
+                Discard Changes
               </button>
-              <button type="submit" className="auth-button" disabled={loading}>
-                {loading ? 'Adding...' : 'Add Farmhouse'}
+              <button type="submit" className="btn-primary-form" disabled={loading}>
+                {loading ? (editMode ? 'Updating...' : 'Publishing...') : (editMode ? 'Update Farmhouse' : 'Publish Farmhouse')}
               </button>
             </div>
           </form>

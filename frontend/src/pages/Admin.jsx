@@ -1,10 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useState, useEffect } from 'react';
+import Navbar from '../components/Navbar.jsx';
+import Footer from '../components/Footer.jsx';
 import './admin.css';
 
 const Admin = ({ user, setUser }) => {
   const navigate = useNavigate();
+  // ... rest of the code is unchanged up to formatDate
   const [stats, setStats] = useState({
     totalFarmhouses: 0,
     totalUsers: 0,
@@ -133,7 +136,6 @@ const Admin = ({ user, setUser }) => {
 
       if (response.data.success) {
         setUsers(users.filter(user => user._id !== userId));
-        // Update stats
         setStats(prev => ({
           ...prev,
           totalUsers: prev.totalUsers - 1
@@ -163,7 +165,6 @@ const Admin = ({ user, setUser }) => {
 
       if (response.data.success) {
         setOwners(owners.filter(owner => owner._id !== ownerId));
-        // Update stats
         setStats(prev => ({
           ...prev,
           totalOwners: prev.totalOwners - 1
@@ -196,17 +197,7 @@ const Admin = ({ user, setUser }) => {
   if (loading) {
     return (
       <div className="admin-page">
-        <nav className="admin-navbar">
-          <div className="navbar-container">
-            <div className="navbar-brand">Admin Dashboard</div>
-            <div className="navbar-menu">
-              <span className="navbar-user">Hello, {user.name} (Admin)</span>
-              <button className="logout-btn" onClick={handleLogout}>
-                Logout
-              </button>
-            </div>
-          </div>
-        </nav>
+        <Navbar user={user} handleLogout={handleLogout} />
         <div className="loading-container">
           <div className="loading-spinner"></div>
           <p>Loading dashboard statistics...</p>
@@ -217,18 +208,7 @@ const Admin = ({ user, setUser }) => {
 
   return (
     <div className="admin-page">
-      {/* Admin Navbar - Fixed at top */}
-      <nav className="admin-navbar">
-        <div className="navbar-container">
-          <div className="navbar-brand">Admin Dashboard</div>
-          <div className="navbar-menu">
-            <span className="navbar-user">Hello, {user.name} (Admin)</span>
-            <button className="logout-btn" onClick={handleLogout}>
-              Logout
-            </button>
-          </div>
-        </div>
-      </nav>
+      <Navbar user={user} handleLogout={handleLogout} />
 
       {/* Main Content Area - Scrollable */}
       <main className="admin-main-content">
@@ -509,6 +489,8 @@ const Admin = ({ user, setUser }) => {
             )}
           </div>
         )}
+        
+        <Footer />
       </main>
     </div>
   );

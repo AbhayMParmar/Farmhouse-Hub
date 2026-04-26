@@ -1,22 +1,21 @@
 .booking-page {
   min-height: 100vh;
-  background: #f5f5f5;
-  overflow: hidden;
-  height: 100vh;
+  background: #f8fafc;
   width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .booking-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
-  height: calc(100vh - 60px);
+  flex: 1;
   display: flex;
   flex-direction: column;
-  margin-top: 60px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  margin-top: 100px;
+  margin-bottom: 50px;
+  width: 100%;
 }
 
 .booking-container::-webkit-scrollbar {
@@ -359,14 +358,14 @@
   }
   
   .booking-container {
-    height: calc(100vh - 60px);
+    height: calc(100vh - 80px);
   }
 }
 
 @media (max-width: 768px) {
   .booking-container {
     padding: 0 15px;
-    height: calc(100vh - 60px);
+    height: calc(100vh - 80px);
   }
   
   .bookings-grid {

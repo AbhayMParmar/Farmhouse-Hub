@@ -66,6 +66,8 @@ const AllProperties = ({ user, setUser }) => {
       return;
     }
 
+    setIsSearchActive(true);
+    
     const filtered = farmhouses.filter(farmhouse => 
       farmhouse.name.toLowerCase().includes(query.toLowerCase()) ||
       farmhouse.location.toLowerCase().includes(query.toLowerCase()) ||
@@ -76,6 +78,7 @@ const AllProperties = ({ user, setUser }) => {
     );
 
     setSearchResults(filtered);
+    setFilteredFarmhouses(filtered);
   };
 
   // Handle search submit from navbar
@@ -126,7 +129,9 @@ const AllProperties = ({ user, setUser }) => {
     if (!imagePath) {
       return 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80';
     }
-    return imagePath;
+    if (imagePath.startsWith('http')) return imagePath;
+    const normalized = imagePath.replace(/\\/g, '/');
+    return `/${normalized.startsWith('/') ? normalized.substring(1) : normalized}`;
   };
 
   // Open booking modal
@@ -327,16 +332,33 @@ const AllProperties = ({ user, setUser }) => {
           {/* Enhanced Listings Header */}
           <div className="listings-header-container">
             <div className="listings-header-content">
-              <div className="listings-title-section">
-                <h2 className="listings-main-title">
-                  {isSearchActive ? `Search Results for "${searchQuery}"` : 'Available Properties'}
-                </h2>
-                <p className="listings-subtitle">
-                  {isSearchActive 
-                    ? `Found ${filteredFarmhouses.length} properties matching your search`
-                    : 'Find your perfect farmhouse retreat'
-                  }
-                </p>
+              <div className="listings-title-section" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: '20px' }}>
+                <div>
+                  <h2 className="listings-main-title" style={{ margin: 0 }}>
+                    {isSearchActive ? `Search Results for "${searchQuery}"` : 'Available Properties'}
+                  </h2>
+                  <p className="listings-subtitle" style={{ margin: '5px 0 0 0' }}>
+                    {isSearchActive 
+                      ? `Found ${filteredFarmhouses.length} properties matching your search`
+                      : 'Find your perfect farmhouse retreat'
+                    }
+                  </p>
+                </div>
+                
+                <div className="explore-search-bar" style={{ display: 'flex', alignItems: 'center', background: '#ffffff', borderRadius: '50px', padding: '5px 15px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', flex: '1', maxWidth: '400px' }}>
+                  <input
+                    type="text"
+                    placeholder="Search by name, location, or amenities..."
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      handleSearch(e.target.value);
+                      if (e.target.value.trim()) setIsSearchActive(true);
+                    }}
+                    style={{ border: 'none', outline: 'none', background: 'transparent', flex: 1, padding: '8px', fontSize: '0.95rem' }}
+                  />
+                  <i className="fas fa-search" style={{ color: '#3b82f6', fontSize: '1.1rem', cursor: 'pointer' }}></i>
+                </div>
               </div>
               
               {/* Search Controls - Only show clear button when search is active */}

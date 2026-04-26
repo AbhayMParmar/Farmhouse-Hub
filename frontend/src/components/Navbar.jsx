@@ -1,349 +1,134 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
 import '../index.css';
+import './navbar.css';
 
-const Navbar = ({ handleLogout, toggleSidebar, user, currentPath, onSearch, searchResults, onSearchResultClick, onSearchSubmit, onContactClick }) => {
+const Navbar = ({ handleLogout, user, onSearch, searchResults, onSearchResultClick, onSearchSubmit, onContactClick }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [profileImage, setProfileImage] = useState(null);
-  const searchContainerRef = useRef(null);
-  const fileInputRef = useRef(null);
+  const profileRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const toggleProfile = () => {
-    setIsProfileOpen(!isProfileOpen);
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  // Check if Authentication
   const isOwner = user?.role === 'owner';
   const isAdmin = user?.role === 'admin';
-  const isUser = user?.role === 'user';
 
-  // Load profile image from localStorage 
-  useEffect(() => {
-    const savedProfileImage = localStorage.getItem('userProfileImage');
-    if (savedProfileImage) {
-      setProfileImage(savedProfileImage);
-    }
-  }, []);
-
-  // Handle Contact link click - scroll to footer and open feedback form
-  const handleContactLinkClick = (e) => {
-    if (onContactClick && (window.location.pathname === '/dashboard' || window.location.pathname === '/')) {
-      e.preventDefault();
-      onContactClick();
-    }
-    // Close mobile menu if open
-    setIsMobileMenuOpen(false);
-  };
-
-  // Handle search input change
+  // Handle Search Input Change
   const handleSearchChange = (e) => {
     const query = e.target.value;
     setSearchQuery(query);
-    
-    if (onSearch) {
-      onSearch(query);
-    }
+    onSearch?.(query);
   };
 
-  // Handle search button click
-  const handleSearchButtonClick = () => {
-    if (onSearchSubmit && searchQuery.trim()) {
-      onSearchSubmit(searchQuery);
-    }
-  };
-
-  // Handle Enter key press in search input
-  const handleSearchKeyPress = (e) => {
-    if (e.key === 'Enter' && onSearchSubmit && searchQuery.trim()) {
-      onSearchSubmit(searchQuery);
-    }
-  };
-
-  // Handle profile image upload
-  const handleProfileImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-    
-      if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file.');
-        return;
-      }
-      
-      if (file.size > 5 * 1024 * 1024) {
-        alert('Please select an image smaller than 5MB.');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const imageDataUrl = event.target.result;
-        setProfileImage(imageDataUrl);
-        localStorage.setItem('userProfileImage', imageDataUrl);
-      };
-      reader.readAsDataURL(file);
-    }
-    // Reset file input
-    e.target.value = '';
-  };
-
-  //remove profile image
-  const handleRemoveProfileImage = () => {
-    setProfileImage(null);
-    localStorage.removeItem('userProfileImage');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const handleProfileImageClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  // Clear search when mobile menu closes
+  // Close profile dropdown when clicking outside
   useEffect(() => {
-    if (!isMobileMenuOpen) {
-      setSearchQuery('');
-    }
-  }, [isMobileMenuOpen]);
+    const handleClickOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
-    <nav className={`navbar ${isOwner ? 'owner-navbar' : ''}`}>
+    <nav className="navbar">
       <div className="navbar-container">
-        {/* Brand Logo - Left side */}
+        
+        {/* Logo - Left Side */}
         <div className="navbar-brand">
-          Farmhouse<span>Rental</span>
+          Farmhouse<span>Hub</span>
         </div>
 
-        {/* Navigation Links - Centered for owners */}
-        <div className={`nav-links ${isMobileMenuOpen ? 'mobile-open' : ''} ${isOwner ? 'owner-nav-links' : ''}`}>
-          {/* Home/Dashboard link*/}
-          {isOwner ? (
-            <NavLink
-              to="/owner"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>Home</span>
-            </NavLink>
-          ) : isAdmin ? (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>Dashboard</span>
-            </NavLink>
-          ) : (
-            <NavLink
-              to="/dashboard"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>Home</span>
-            </NavLink>
-          )}
-
-          {/* All Properties link  */}
-          {(isUser || isAdmin) && (
-            <NavLink
-              to="/all-properties"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>All Properties</span>
-            </NavLink>
-          )}
-
-          {/* Owner-specific links */}
-          {isOwner && (
-            <>
-              <NavLink
-                to="/add-property"
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                onClick={() => setIsMobileMenuOpen(false)}
+        {/* Center Section: Separate Nav Capsule and Search Bar */}
+        <div className="nav-center-wrapper">
+          {/* Navigation Pill Capsule (Only Anchor Tags) */}
+          <div className="nav-pill-capsule">
+            <div className="nav-links">
+              <NavLink 
+                to={isOwner ? "/owner" : isAdmin ? "/admin" : "/dashboard"} 
+                className={({ isActive }) => `nav-link ${isActive && location.hash !== '#footer' ? 'active' : ''}`}
+                end
               >
-                <span>Add Property</span>
+                <span>HOME</span>
               </NavLink>
-              <NavLink
-                to="/booked-properties"
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <span>Booking</span>
-              </NavLink>
-            </>
-          )}
 
-          {/* Booking link  */}
-          {isUser && (
-            <NavLink
-              to="/booking" 
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>Booking</span>
-            </NavLink>
-          )}
-
-          {/* Contact link - Show for all roles */}
-          {isOwner ? (
-            <a
-              href="#footer"
-              className="nav-link"
-              onClick={handleContactLinkClick}
-            >
-              <span>Contact</span>
-            </a>
-          ) : (
-            <a
-              href="#footer"
-              className="nav-link"
-              onClick={handleContactLinkClick}
-            >
-              <span>Contact</span>
-            </a>
-          )}
-
-          {/* Search Bar  */}
-          {!isOwner && (
-            <div className="search-container" ref={searchContainerRef}>
-              <input
-                type="text"
-                placeholder="Search properties..."
-                className="search-input"
-                value={searchQuery}
-                onChange={handleSearchChange}
-                onKeyPress={handleSearchKeyPress}
-              />
-              <button 
-                className="search-button"
-                onClick={handleSearchButtonClick}
-              >
-                <i className="fas fa-search"></i>
-              </button>
-            </div>
-          )}
-
-          {/* Mobile Logout Button  */}
-          <button
-            onClick={() => {
-              handleLogout();
-              setIsMobileMenuOpen(false);
-            }}
-            className="nav-link mobile-logout-btn"
-          >
-            <span>Logout</span>
-          </button>
-        </div>
-
-        {/* User Profile Dropdown (Desktop) - Right side */}
-        <div className="user-profile-container">
-          <button
-            onClick={toggleProfile}
-            className="user-profile-btn"
-          >
-            <div className="profile-image-container">
-              {profileImage ? (
-                <img 
-                  src={profileImage} 
-                  alt="Profile" 
-                  className="profile-image"
-                />
+              {isOwner ? (
+                <>
+                  <NavLink to="/booked-properties" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                    <span>BOOKINGS</span>
+                  </NavLink>
+                </>
+              ) : isAdmin ? (
+                <>
+                  <NavLink to="/all-properties" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                    <span>PROPERTIES</span>
+                  </NavLink>
+                </>
               ) : (
-                <i className="fas fa-user-circle profile-icon"></i>
+                <>
+                  <NavLink to="/all-properties" className={({ isActive }) => `nav-link ${isActive && location.hash !== '#footer' ? 'active' : ''}`}>
+                    <span>EXPLORE</span>
+                  </NavLink>
+                  <NavLink to="/booking" className={({ isActive }) => `nav-link ${isActive && location.hash !== '#footer' ? 'active' : ''}`}>
+                    <span>MY BOOKINGS</span>
+                  </NavLink>
+                  <a 
+                    href="#footer" 
+                    className={`nav-link ${location.hash === '#footer' ? 'active' : ''}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const footer = document.getElementById('footer');
+                      if (footer) {
+                        footer.scrollIntoView({ behavior: 'smooth' });
+                        if (location.hash !== '#footer') {
+                          navigate(location.pathname + '#footer');
+                        }
+                      }
+                    }}
+                  >
+                    <span>CONTACT</span>
+                  </a>
+                </>
               )}
             </div>
-            <span className="username-text">{user?.name || 'User'}</span>
-            <i className="fas fa-chevron-down dropdown-arrow"></i>
-          </button>
-
-          {isProfileOpen && (
-            <div className="profile-dropdown">
-              <div className="profile-info">
-                <div className="profile-name">{user?.name || 'User'}</div>
-                <div className="profile-email">{user?.email || 'user@example.com'}</div>
-                <div className="profile-role">{user?.role || 'Role'}</div>
-              </div>
-              
-              {/* Profile Image Upload Section */}
-              <div className="profile-image-section">
-                <div className="profile-image-preview">
-                  {profileImage ? (
-                    <img 
-                      src={profileImage} 
-                      alt="Profile Preview" 
-                      className="profile-image-preview-img"
-                    />
-                  ) : (
-                    <div className="profile-image-placeholder">
-                      <i className="fas fa-user"></i>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="profile-image-actions">
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleProfileImageUpload}
-                    accept="image/*"
-                    className="profile-image-input"
-                  />
-                  <button
-                    onClick={handleProfileImageClick}
-                    className="profile-image-upload-btn"
-                  >
-                    <i className="fas fa-upload"></i> Upload Image
-                  </button>
-                  
-                  {profileImage && (
-                    <button
-                      onClick={handleRemoveProfileImage}
-                      className="profile-image-remove-btn"
-                    >
-                      <i className="fas fa-trash"></i> Remove Image
-                    </button>
-                  )}
-                </div>
-              </div>
-              
-              <button
-                onClick={handleLogout}
-                className="logout-btn"
-              >
-                <span>Logout</span>
-              </button>
-            </div>
-          )}
+          </div>
         </div>
 
-        {/* Hidden file input for profile image upload */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleProfileImageUpload}
-          accept="image/*"
-          style={{ display: 'none' }}
-        />
+        {/* Right Side: Profile */}
+        <div className="navbar-right">
+          <div className="user-profile-container" ref={profileRef}>
+            <button 
+              className="user-profile-btn" 
+              onClick={() => setIsProfileOpen(!isProfileOpen)}
+            >
+              <div className="profile-image-container">
+                {user?.avatar ? (
+                  <img src={user.avatar} alt={user.name} className="profile-image" />
+                ) : (
+                  <i className="fas fa-user-circle"></i>
+                )}
+              </div>
+              <span className="username-text">ACCOUNT</span>
+              <i className={`fas fa-chevron-down dropdown-arrow ${isProfileOpen ? 'open' : ''}`}></i>
+            </button>
 
-        {/* Hamburger Menu Icon  */}
-        <button
-          className={`hamburger-menu ${isMobileMenuOpen ? 'open' : ''}`}
-          onClick={toggleMobileMenu}
-          aria-label="Toggle menu"
-        >
-          <span className="hamburger-line"></span>
-          <span className="hamburger-line"></span>
-          <span className="hamburger-line"></span>
-        </button>
+            {isProfileOpen && (
+              <div className="profile-dropdown">
+                <div className="profile-info">
+                  <p className="profile-name">{user?.name}</p>
+                  <p className="profile-email">{user?.email}</p>
+                  <p className="profile-role">Role: {user?.role}</p>
+                </div>
+                <button className="logout-btn" onClick={handleLogout}>
+                  <i className="fas fa-sign-out-alt"></i> Logout
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
       </div>
     </nav>
   );

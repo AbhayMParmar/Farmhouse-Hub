@@ -7,7 +7,7 @@ export default defineConfig({
     host: '0.0.0.0', // Add this line to allow connections from other devices
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'http://127.0.0.1:5000',
         changeOrigin: true,
         credentials: true,
       },

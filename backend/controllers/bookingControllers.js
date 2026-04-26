@@ -148,17 +148,39 @@ export const getOwnerBookings = TryCatch(async (req, res) => {
   const farmhouseIds = ownedFarmhouses.map(fh => fh._id);
 
   // Find all bookings for these farmhouses
-
   const bookings = await Booking.find({ 
     farmhouse: { $in: farmhouseIds } 
   })
-    .populate('farmhouse', 'name location price images address')
+    .populate('farmhouse', 'name location price image address')
     .populate('user', 'name email phone')
     .sort({ createdAt: -1 });
 
+  // Add full image URLs
+  const bookingsWithFullUrls = bookings.map(booking => {
+    const bookingObj = booking.toObject();
+    if (bookingObj.farmhouse && bookingObj.farmhouse.image && !bookingObj.farmhouse.image.startsWith('http')) {
+      bookingObj.farmhouse.image = `${req.protocol}://${req.get('host')}${bookingObj.farmhouse.image}`;
+    }
+    return bookingObj;
+  });
+
   res.status(200).json({ 
     success: true, 
-    bookings: bookings,
+    bookings: bookingsWithFullUrls,
     totalFarmhouses: ownedFarmhouses.length
   });
+});
+
+export const updateBookingStatus = TryCatch(async (req, res) => {
+  const { bookingId } = req.params;
+  const { status } = req.body;
+  if (!req.session.userId) return res.status(401).json({ message: "Not authenticated" });
+  const booking = await Booking.findById(bookingId).populate("farmhouse");
+  if (!booking) return res.status(404).json({ message: "Booking not found" });
+  if (booking.farmhouse.owner.toString() !== req.session.userId && req.session.userRole !== "admin") {
+    return res.status(403).json({ message: "Not authorized" });
+  }
+  booking.status = status;
+  await booking.save();
+  res.status(200).json({ success: true, message: "Updated", booking });
 });
